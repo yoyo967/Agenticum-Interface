@@ -13,7 +13,7 @@ export default function CrmModule() {
     newDealVolume, setNewDealVolume, newDealProperty, setNewDealProperty,
     newDealStage, setNewDealStage,
     activeDealId, setActiveDealId, moveDealStage,
-    setInputValue, onSendMessage,
+    setInputValue, onSendMessage, revealChat,
   } = useModules();
 
   return (
@@ -394,6 +394,7 @@ export default function CrmModule() {
                           <button
                             onClick={() => {
                               setInputValue(`Schreibe eine professionelle **Direktansprache (Brief-Entwurf)** an den Eigentümer ${activeDeal.client} für das Deal-Objekt **${activeDeal.title}**. Nutze ein diskretes und wertschätzendes Wording.`);
+                              revealChat();
                             }}
                             className="p-1.5 bg-[#21262d] hover:bg-[#30363d] border border-[#30363d] text-[#c9d1d9] rounded text-[9px] font-semibold text-center transition-all cursor-pointer"
                           >
@@ -403,6 +404,7 @@ export default function CrmModule() {
                           <button
                             onClick={() => {
                               setInputValue(`Kalkuliere eine vorläufige **Rendite-Erwartung** für den Deal **${activeDeal.title}** mit einem Erwartungswert von €${activeDeal.volume.toLocaleString("de-DE")}. Gib die Ist-Rendite, Soll-Rendite nach Sanierung und die voraussichtlichen Bewirtschaftungskosten an.`);
+                              revealChat();
                             }}
                             className="p-1.5 bg-[#21262d] hover:bg-[#30363d] border border-[#30363d] text-[#c9d1d9] rounded text-[9px] font-semibold text-center transition-all cursor-pointer"
                           >
@@ -413,6 +415,7 @@ export default function CrmModule() {
                         <button
                           onClick={() => {
                             setInputValue(`Führe eine KI-gestützte **Plausibilitätsprüfung** für den Deal ${activeDeal.title} durch:\n- Käufer/Eigentümer: ${activeDeal.client}\n- Volumen: €${activeDeal.volume.toLocaleString("de-DE")}\n- Typ: ${activeDeal.property}.\nNenne Chancen, Risiken und Handlungsoptionen im Kiez.`);
+                            revealChat();
                             onSendMessage();
                           }}
                           className="w-full p-2 bg-[#1f6feb] hover:bg-[#388bfd] text-white rounded text-[10px] font-semibold text-center transition-all cursor-pointer flex items-center justify-center gap-1.5"

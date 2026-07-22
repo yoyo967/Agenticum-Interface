@@ -48,7 +48,7 @@ export default function DocumentsModule() {
     workspaceDocsList, selectedDocId, setSelectedDocId,
     setSyncStatus, setSyncLogs, activeDoc,
     viewMode, setViewMode, syncToWorkspace, syncStatus,
-    onDownloadPDF, syncLogs, setInputValue, onSendMessage,
+    onDownloadPDF, syncLogs, setInputValue, onSendMessage, revealChat,
   } = useModules();
 
   // Echter PDF-Export via natives Druckfenster ("Als PDF speichern").
@@ -341,6 +341,7 @@ export default function DocumentsModule() {
                   <button
                     onClick={() => {
                       setInputValue(`Ich habe das Dokument **${activeDoc.name}** geladen. Bitte nimm folgende Änderungen oder Erweiterungen vor:\n- `);
+                      revealChat();
                     }}
                     className="px-2.5 py-1 bg-[#21262d] hover:bg-[#30363d] border border-[#30363d] text-[#c9d1d9] rounded text-[10px] font-mono font-semibold transition-all cursor-pointer flex items-center gap-1"
                   >
@@ -350,6 +351,7 @@ export default function DocumentsModule() {
                   <button
                     onClick={() => {
                       setInputValue(`Analysiere das Dokument **${activeDoc.name}** auf immobilienwirtschaftliche Risiken, Plausibilität und nenne die 3 wichtigsten Handlungsempfehlungen für Immoconsul.`);
+                      revealChat();
                       onSendMessage();
                     }}
                     className="px-2.5 py-1 bg-[#1f6feb] hover:bg-[#388bfd] text-white rounded text-[10px] font-mono font-semibold transition-all cursor-pointer flex items-center gap-1"

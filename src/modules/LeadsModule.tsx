@@ -9,7 +9,7 @@ export default function LeadsModule() {
     activeLeadsTab, setActiveLeadsTab,
     sqlQuery, setSqlQuery, runSqlSandbox, executingSql, sqlMessage,
     selectedSellerProperty, setSelectedSellerProperty, sellerProperties,
-    onDownloadCSV, loadingLeads, leads, setInputValue,
+    onDownloadCSV, loadingLeads, leads, setInputValue, revealChat,
   } = useModules();
 
   return (
@@ -173,6 +173,7 @@ export default function LeadsModule() {
                         key={lead.id}
                         onClick={() => {
                           setInputValue(`Ich habe den Käufer-Lead **${lead.name}** (${lead.id}, Budget: €${lead.budget.toLocaleString("de-DE")}) ausgewählt. Bitte erstelle ein passendes Kaltakquise-Anschreiben oder Kiez-Suchprofil-Update.`);
+                          revealChat();
                         }}
                         className="p-3 hover:bg-[#21262d]/40 cursor-pointer transition-colors group space-y-1.5"
                       >
@@ -274,6 +275,7 @@ export default function LeadsModule() {
                         <button
                           onClick={() => {
                             setInputValue(`Führe eine detaillierte **Immobilien-Wertermittlung** für das Objekt von ${prop.owner} durch:\n- Lage: Berlin-${prop.location} (${prop.address})\n- Typ: ${prop.propertyType}\n- Wohnfläche: ${prop.size}\n- Energieeffizienz: ${prop.energyClass}\n- Richtwert: €${prop.price.toLocaleString("de-DE")}.\nNenne Kiez-Vorteile und begründe den Marktpreis.`);
+                            revealChat();
                           }}
                           className="px-2 py-1 bg-[#21262d] hover:bg-[#30363d] border border-[#30363d] text-[#c9d1d9] rounded text-[10px] font-semibold transition-all cursor-pointer"
                         >
@@ -282,6 +284,7 @@ export default function LeadsModule() {
                         <button
                           onClick={() => {
                             setInputValue(`Erstelle ein hochprofessionelles, verkaufsstarkes **Immobilien-Exposé** für das Objekt in Berlin-${prop.location} (${prop.address}).\n- Eigentümer: ${prop.owner}\n- Wohnfläche: ${prop.size}\n- Erwartungspreis: €${prop.price.toLocaleString("de-DE")}.\nVerfasse eine fesselnde Kiez-Beschreibung und strukturiere das Exposé mit Lagebeschreibung, Objektbeschreibung und Ausstattungsdetails.`);
+                            revealChat();
                           }}
                           className="px-2 py-1 bg-[#21262d] hover:bg-[#30363d] border border-[#30363d] text-[#c9d1d9] rounded text-[10px] font-semibold transition-all cursor-pointer"
                         >

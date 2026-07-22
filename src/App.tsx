@@ -314,6 +314,7 @@ Nutzen Sie das unten stehende, terminal-ähnliche Eingabefeld, um zu beginnen. A
         onMacroSelect={handleMacroSelect}
         hasApiKey={hasApiKey}
         currentView={currentView}
+        setCurrentView={setCurrentView}
         leads={leads}
         loadingLeads={loadingLeads}
         onRefreshLeads={refreshLeadsList}

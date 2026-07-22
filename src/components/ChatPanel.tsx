@@ -75,6 +75,7 @@ interface ChatPanelProps {
   onMacroSelect: (prompt: string) => void;
   hasApiKey: boolean;
   currentView: string;
+  setCurrentView: (view: string) => void;
   leads: RealEstateLead[];
   loadingLeads: boolean;
   onRefreshLeads: (filters?: any) => void;
@@ -100,6 +101,7 @@ export default function ChatPanel({
   onMacroSelect,
   hasApiKey,
   currentView,
+  setCurrentView,
   leads,
   loadingLeads,
   onRefreshLeads,
@@ -199,6 +201,19 @@ export default function ChatPanel({
   const modulePanelWidth = panelCollapsed ? "0px" : chatCollapsed ? "100%" : `${panelWidth}%`;
   // Nur die 5 Modul-Ansichten haben ein linkes Panel (chat = Vollbreite).
   const hasLeftPanel = currentView !== "chat";
+
+  // Wenn eine Modul-Aktion den Copilot-Chat anspricht (Prompt setzen/senden),
+  // auf schmalen Screens automatisch zur Chat-Ansicht wechseln (dort ist der
+  // Chat sonst per `hidden lg:flex` ausgeblendet -> Aktion wirkt sonst wirkungslos).
+  const revealChat = () => {
+    // 1. Falls der Chat eingeklappt ist -> ausklappen (sonst unsichtbares Feld).
+    setChatCollapsed(false);
+    // 2. Auf schmalen Screens (< lg) ist der Chat bei aktivem Modul ausgeblendet
+    //    -> zur Chat-Ansicht wechseln, damit Prompt/Antwort sichtbar sind.
+    if (typeof window !== "undefined" && !window.matchMedia("(min-width: 1024px)").matches) {
+      setCurrentView("chat");
+    }
+  };
 
   // Fenster-Manager v1: Module als schwebende Fenster öffnen.
   const { open: openWindow } = useWindows();
@@ -583,8 +598,8 @@ export default function ChatPanel({
     messages, inputValue, setInputValue, onSendMessage, isLoading,
     searchGrounding, setSearchGrounding, bigqueryMode, setBigqueryMode,
     selectedModel, setSelectedModel, uploadedFiles, setUploadedFiles,
-    onDownloadPDF, onDropFiles, onMacroSelect, hasApiKey, currentView,
-    leads, loadingLeads, onRefreshLeads, onDownloadCSV,
+    onDownloadPDF, onDropFiles, onMacroSelect, hasApiKey, currentView, setCurrentView,
+    leads, loadingLeads, onRefreshLeads, onDownloadCSV, revealChat,
     // Refs
     workbenchRef, messagesEndRef, fileInputRef,
     // State
