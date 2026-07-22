@@ -190,10 +190,13 @@ Ziel: Das Interface „bedienbar wie ein Monitor-Arbeitsplatz" machen + technisc
 - Design-Tokens: verstreute Hex-Werte im JSX weiter auf `--ag-*` migrieren.
 - Fenster-Manager v2: Resize der Fenster per Ecke, Snap/Tiling, „aus Activity-Bar direkt als Fenster öffnen".
 
-### Phase 1 — Viewer/DMS als echtes Output-Zentrum
-- Viewer mit MD/HTML-Render + Raw + **echtem PDF-Export** (statt nur Druck-HTML), Tabs, Suche.
-- Agenten-Output landet automatisch als Dokument im Viewer.
-- Kennzeichnung „Demo-Daten" sichtbar an jedem Mock-Dokument.
+### Phase 1 — Viewer/DMS als echtes Output-Zentrum  ← **IN ARBEIT**
+- [x] **Professionelle Druckansicht** (`.ag-paper`): dunkle Tinte auf weißem Papier, saubere Typografie-Hierarchie, Letterhead. ✅ 2026-07-22
+- [x] **Echter PDF-Export**: natives Druckfenster mit `.ag-paper` + `@page A4` → „Als PDF speichern" liefert pixelgenaues PDF (dependency-frei). ✅ 2026-07-22
+- [ ] Viewer-Funktionen: In-Dokument-Suche, mehr Formate, Zoom.
+- [ ] Agenten-Output landet automatisch als Dokument im Viewer.
+- [ ] Kennzeichnung „Demo-Daten" sichtbar an jedem Mock-Dokument.
+- [ ] Server-Export (`/api/agent/download`) auf dieselbe `.ag-paper`-Typografie angleichen.
 
 ### Phase 2 — CRM-Pipeline verhärten
 - Kanban mit Persistenz, Objekt↔Käufer-Matching, Deal-Historie, Notizen, Aufgaben an Copilot.
