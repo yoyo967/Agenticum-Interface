@@ -184,3 +184,116 @@ body.ag-resizing iframe {
 }
 .markdown-body th { background: var(--ag-bg-elev); color: var(--ag-text-strong); font-weight: 600; }
 .markdown-body tr:nth-child(even) td { background: rgba(255, 255, 255, 0.02); }
+
+/* =============================================================
+   .ag-paper — professionelle Dokument-Typografie für die
+   Druckansicht (dunkler Text auf WEISSEM Papier / A4-Export).
+   Bewusst NICHT tokengestützt (Tokens sind für Dark-UI).
+   ============================================================= */
+.ag-paper {
+  --p-ink:      #1f2937;  /* Fließtext  */
+  --p-strong:   #0f172a;  /* Überschriften / fett */
+  --p-muted:    #475569;  /* Sekundär   */
+  --p-line:     #e2e8f0;  /* Trennlinien */
+  --p-accent:   #0369a1;  /* Akzent (Links, Regeln) */
+  --p-surface:  #f8fafc;  /* Zebra / Code-Flächen */
+  --p-surface2: #f1f5f9;  /* Tabellenkopf */
+
+  color: var(--p-ink);
+  font-family: "Segoe UI", -apple-system, BlinkMacSystemFont, Roboto, Helvetica, Arial, sans-serif;
+  font-size: 14px;
+  line-height: 1.7;
+  word-wrap: break-word;
+  -webkit-font-smoothing: antialiased;
+}
+.ag-paper > :first-child { margin-top: 0; }
+.ag-paper p { margin: 0.65em 0; }
+.ag-paper strong, .ag-paper b { color: var(--p-strong); font-weight: 700; }
+.ag-paper em { font-style: italic; }
+.ag-paper a { color: var(--p-accent); text-decoration: none; border-bottom: 1px solid rgba(3,105,161,0.35); }
+
+.ag-paper h1, .ag-paper h2, .ag-paper h3, .ag-paper h4, .ag-paper h5, .ag-paper h6 {
+  color: var(--p-strong);
+  font-weight: 700;
+  line-height: 1.25;
+  letter-spacing: -0.01em;
+}
+.ag-paper h1 {
+  font-size: 26px;
+  margin: 0 0 0.5em;
+  padding-bottom: 0.35em;
+  border-bottom: 3px solid var(--p-accent);
+}
+.ag-paper h2 {
+  font-size: 19px;
+  margin: 1.6em 0 0.6em;
+  padding-bottom: 0.3em;
+  border-bottom: 1px solid var(--p-line);
+}
+.ag-paper h3 { font-size: 16px; margin: 1.3em 0 0.5em; }
+.ag-paper h4 {
+  font-size: 12px;
+  margin: 1.2em 0 0.4em;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--p-muted);
+}
+
+.ag-paper ul, .ag-paper ol { margin: 0.6em 0; padding-left: 1.5em; }
+.ag-paper ul { list-style: disc; }
+.ag-paper ol { list-style: decimal; }
+.ag-paper li { margin: 0.3em 0; }
+.ag-paper li::marker { color: var(--p-accent); }
+
+.ag-paper blockquote {
+  margin: 0.9em 0;
+  padding: 0.5em 1em;
+  border-left: 3px solid var(--p-accent);
+  background: var(--p-surface);
+  color: var(--p-muted);
+  border-radius: 0 4px 4px 0;
+}
+
+.ag-paper hr { border: 0; border-top: 1px solid var(--p-line); margin: 1.6em 0; }
+
+.ag-paper code {
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font-size: 0.88em;
+  background: var(--p-surface2);
+  color: var(--p-strong);
+  border: 1px solid var(--p-line);
+  border-radius: 4px;
+  padding: 0.1em 0.36em;
+}
+.ag-paper pre {
+  background: var(--p-surface);
+  border: 1px solid var(--p-line);
+  border-radius: 6px;
+  padding: 0.9em 1em;
+  overflow-x: auto;
+  margin: 0.9em 0;
+}
+.ag-paper pre code { background: transparent; border: 0; padding: 0; }
+
+.ag-paper table {
+  width: 100%;
+  border-collapse: collapse;
+  margin: 1em 0;
+  font-size: 13px;
+  display: block;
+  overflow-x: auto;
+}
+.ag-paper th, .ag-paper td {
+  border: 1px solid var(--p-line);
+  padding: 0.55em 0.75em;
+  text-align: left;
+  vertical-align: top;
+}
+.ag-paper th { background: var(--p-surface2); color: var(--p-strong); font-weight: 700; }
+.ag-paper tr:nth-child(even) td { background: var(--p-surface); }
+
+/* Sauberer Seitenumbruch beim echten Drucken */
+@media print {
+  .ag-paper h1, .ag-paper h2, .ag-paper h3 { break-after: avoid; }
+  .ag-paper table, .ag-paper pre, .ag-paper blockquote { break-inside: avoid; }
+}

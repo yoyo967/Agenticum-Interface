@@ -196,24 +196,38 @@ export default function DocumentsModule() {
                   </pre>
                 ) : viewMode === "pdf" ? (
                   /* Printable PDF Styled A4 Layout */
-                  <div className="bg-white text-slate-800 p-8 shadow-2xl rounded border border-slate-300 max-w-[210mm] mx-auto min-h-[297mm] font-sans select-text text-xs leading-relaxed">
-                    <div className="border-b-2 border-[#1f6feb] pb-4 mb-6 flex justify-between items-center font-mono text-[10px] text-slate-500">
+                  <div className="bg-white text-slate-800 px-12 py-10 shadow-2xl rounded-sm border border-slate-300 max-w-[210mm] mx-auto min-h-[297mm] select-text">
+                    {/* Briefkopf / Letterhead */}
+                    <div className="pb-4 mb-8 border-b-2 border-[#0369a1] flex justify-between items-end">
                       <div>
-                        <span className="font-bold text-slate-800">AGENTICUM ENTERPRISE EXPORT</span>
-                        <div>Workspace: immoconsul.de</div>
+                        <div className="text-[22px] font-bold tracking-tight text-slate-900 leading-none">
+                          AGENT<span className="text-[#0369a1]">ICUM</span>
+                        </div>
+                        <div className="text-[10px] font-mono uppercase tracking-[0.2em] text-slate-500 mt-1">
+                          Enterprise Dossier · G5 Leadmachines
+                        </div>
                       </div>
-                      <div className="text-right">
-                        <div>Datum: 2026-07-21</div>
-                        <div>Größe: {activeDoc.size}</div>
+                      <div className="text-right text-[10px] font-mono text-slate-500 leading-relaxed">
+                        <div><span className="inline-block px-1.5 py-0.5 rounded bg-slate-100 border border-slate-300 text-slate-600 font-semibold tracking-wider">VERTRAULICH</span></div>
+                        <div className="mt-1">Workspace: immoconsul.de</div>
+                        <div>Datum: 2026-07-21 · {activeDoc.size}</div>
                       </div>
                     </div>
+
+                    {/* Dokument-Inhalt */}
                     {activeDoc.type === "html" ? (
-                      <div dangerouslySetInnerHTML={{ __html: activeDoc.content }} />
+                      <div className="ag-paper" dangerouslySetInnerHTML={{ __html: activeDoc.content }} />
                     ) : (
-                      <div className="markdown-body text-slate-800 font-sans leading-relaxed prose prose-slate max-w-none">
+                      <div className="ag-paper">
                         <Markdown>{activeDoc.content}</Markdown>
                       </div>
                     )}
+
+                    {/* Fusszeile / Footer */}
+                    <div className="mt-10 pt-4 border-t border-slate-200 flex justify-between text-[9px] font-mono text-slate-400">
+                      <span>AGENTICUM Real Estate Intelligence</span>
+                      <span>{activeDoc.name}</span>
+                    </div>
                   </div>
                 ) : (
                   /* Rendered Mode */
