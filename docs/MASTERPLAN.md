@@ -197,8 +197,9 @@ Ziel: Das Interface „bedienbar wie ein Monitor-Arbeitsplatz" machen + technisc
 - [x] **Server-Export** (`/api/agent/download`) auf dieselbe `.ag-paper`-Typografie angeglichen (Letterhead, VERTRAULICH, A4-Druck-CSS). ✅ 2026-07-22
 - [x] **Bugfix**: Modul→Chat-Aktionen (In Chat übernehmen, KI-Audit, Wertermittlung/Exposé, CRM-Aktionen) machen den Chat sichtbar (`revealChat`: klappt aus / wechselt auf schmalen Screens zur Chat-Ansicht). ✅ 2026-07-22
 - [x] **Agenten-Output → automatisch ins DMS**: berichtsartige Copilot-Antworten werden als Dokument abgelegt (Explorer-Gruppe „ki-generierte_berichte"), Chip „Im DMS · Öffnen" an der Nachricht, sofort im Viewer + PDF-fähig. ✅ 2026-07-22
+- [x] **Persistenz-Schicht** (`src/lib/persist.ts`): robuster `localStorage`-Helfer + `usePersistentState`-Hook + zentrale `STORAGE_KEYS`. Generierte DMS-Dokumente **und** CRM-Deals überleben jetzt einen Reload (per Reload verifiziert). ✅ 2026-07-22
 - [ ] Viewer-Funktionen: In-Dokument-Suche, mehr Formate, Zoom.
-- [ ] Persistenz der generierten Dokumente (aktuell nur Session/State) — Teil von Phase 4/6.
+- [ ] (Optional) Layout-Keys (`panel_*`) auf `usePersistentState` vereinheitlichen; echte Backend-Persistenz bleibt Phase 4/6.
 
 ### Phase 2 — CRM-Pipeline verhärten
 - Kanban mit Persistenz, Objekt↔Käufer-Matching, Deal-Historie, Notizen, Aufgaben an Copilot.

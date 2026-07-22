@@ -47,6 +47,18 @@ import CrmModule from "../modules/CrmModule";
 import SettingsModule from "../modules/SettingsModule";
 import ChatModule from "../modules/ChatModule";
 import { useWindows, WindowLayer } from "../shell/WindowManager";
+import { usePersistentState, loadState, saveState, STORAGE_KEYS } from "../lib/persist";
+import { WorkspaceDocument } from "../data/workspaceDocuments";
+
+// Seed-Deals (Demo). Nach der ersten Persistierung ist die Pipeline des
+// Nutzers maßgeblich; dieser Seed greift nur, wenn noch nichts gespeichert ist.
+const INITIAL_DEALS: Deal[] = [
+  { id: "DEAL-001", title: "Residenzstraße 9 (vv-GmbH)", client: "Dipl.-Kfm. Thomas Brandt", volume: 2950000, stage: "verhandlung", property: "Wohn- & Geschäftshaus (20 WE)", date: "2026-07-21", lastActivity: "Eigentümer-Recherche abgeschlossen. Lead-BER-203 gematcht." },
+  { id: "DEAL-002", title: "Charlottenburg Jugendstil", client: "Dr. Alexander von Preußen", volume: 5450000, stage: "angebot", property: "Denkmalgeschützter Altbau", date: "2026-07-20", lastActivity: "Exposé-Teaser versendet. Rückmeldung ausstehend." },
+  { id: "DEAL-003", title: "Lindower Straße 12 (Ankauf)", client: "Annette Schiller", volume: 3400000, stage: "kontakt", property: "Weddinger Zinshaus (24 WE)", date: "2026-07-18", lastActivity: "Erstkontakt per E-Mail aufgebaut. Portfolio-Recherche läuft." },
+  { id: "DEAL-004", title: "Gottschedstraße 4", client: "Thomas Brandt (vv-GmbH)", volume: 2100000, stage: "leads", property: "Weddinger Zinshaus (14 WE)", date: "2026-07-15", lastActivity: "Systemseitig über BigQuery Graph-Engine identifiziert." },
+  { id: "DEAL-005", title: "Teupitzer Straße 8", client: "Annette Schiller", volume: 1850000, stage: "leads", property: "Tempelhofer Wohnhaus (12 WE)", date: "2026-07-12", lastActivity: "Heizungsgesetz-Risikoanalyse abgeschlossen." },
+];
 
 // Registry der als Fenster öffenbaren Module (Fenster-Manager v1)
 const MODULE_REGISTRY: Record<string, { title: string; Comp: React.FC }> = {
@@ -127,7 +139,13 @@ export default function ChatPanel({
   const [selectedSellerProperty, setSelectedSellerProperty] = useState<string | null>(null);
 
   // DMS Documents Workspace States
-  const [workspaceDocsList, setWorkspaceDocsList] = useState(workspaceDocuments);
+  // Persistenz: nur die KI-generierten Dokumente werden gespeichert und beim
+  // Laden vor die (aus dem Code stammenden) Seed-Dokumente gemischt — so
+  // bleibt der Seed frisch, während generierte Dossiers einen Reload überleben.
+  const [workspaceDocsList, setWorkspaceDocsList] = useState<WorkspaceDocument[]>(() => {
+    const generated = loadState<WorkspaceDocument[]>(STORAGE_KEYS.generatedDocs, []);
+    return [...generated, ...workspaceDocuments];
+  });
   const [selectedDocId, setSelectedDocId] = useState<string>("doc-owner-residenzstr");
   const [viewMode, setViewMode] = useState<"rendered" | "raw" | "pdf">("rendered");
   const [syncStatus, setSyncStatus] = useState<"idle" | "syncing" | "synced">("idle");
@@ -193,6 +211,14 @@ export default function ChatPanel({
       setSelectedDocId(fresh[fresh.length - 1].id);
     }
   }, [messages]);
+
+  // Persistiere die KI-generierten Dokumente (nur die Teilmenge `doc-agent-*`).
+  useEffect(() => {
+    saveState(
+      STORAGE_KEYS.generatedDocs,
+      workspaceDocsList.filter(d => d.id.startsWith("doc-agent-"))
+    );
+  }, [workspaceDocsList]);
 
   // Manuell: eine beliebige Nachricht ins DMS ablegen und dort öffnen.
   const archiveMessageToDms = (msg: Message) => {
@@ -331,59 +357,8 @@ export default function ChatPanel({
     });
   };
 
-  // CRM HubSpot Pipeline States
-  const [deals, setDeals] = useState<Deal[]>([
-    {
-      id: "DEAL-001",
-      title: "Residenzstraße 9 (vv-GmbH)",
-      client: "Dipl.-Kfm. Thomas Brandt",
-      volume: 2950000,
-      stage: "verhandlung",
-      property: "Wohn- & Geschäftshaus (20 WE)",
-      date: "2026-07-21",
-      lastActivity: "Eigentümer-Recherche abgeschlossen. Lead-BER-203 gematcht."
-    },
-    {
-      id: "DEAL-002",
-      title: "Charlottenburg Jugendstil",
-      client: "Dr. Alexander von Preußen",
-      volume: 5450000,
-      stage: "angebot",
-      property: "Denkmalgeschützter Altbau",
-      date: "2026-07-20",
-      lastActivity: "Exposé-Teaser versendet. Rückmeldung ausstehend."
-    },
-    {
-      id: "DEAL-003",
-      title: "Lindower Straße 12 (Ankauf)",
-      client: "Annette Schiller",
-      volume: 3400000,
-      stage: "kontakt",
-      property: "Weddinger Zinshaus (24 WE)",
-      date: "2026-07-18",
-      lastActivity: "Erstkontakt per E-Mail aufgebaut. Portfolio-Recherche läuft."
-    },
-    {
-      id: "DEAL-004",
-      title: "Gottschedstraße 4",
-      client: "Thomas Brandt (vv-GmbH)",
-      volume: 2100000,
-      stage: "leads",
-      property: "Weddinger Zinshaus (14 WE)",
-      date: "2026-07-15",
-      lastActivity: "Systemseitig über BigQuery Graph-Engine identifiziert."
-    },
-    {
-      id: "DEAL-005",
-      title: "Teupitzer Straße 8",
-      client: "Annette Schiller",
-      volume: 1850000,
-      stage: "leads",
-      property: "Tempelhofer Wohnhaus (12 WE)",
-      date: "2026-07-12",
-      lastActivity: "Heizungsgesetz-Risikoanalyse abgeschlossen."
-    }
-  ]);
+  // CRM HubSpot Pipeline States — persistiert (überlebt Reload).
+  const [deals, setDeals] = usePersistentState<Deal[]>(STORAGE_KEYS.crmDeals, INITIAL_DEALS);
 
   const [activeDealId, setActiveDealId] = useState<string | null>("DEAL-001");
   const [newDealTitle, setNewDealTitle] = useState("");
