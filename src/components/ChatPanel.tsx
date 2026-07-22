@@ -37,9 +37,9 @@ import {
   Trash2,
   Shield
 } from "lucide-react";
-import { Message, RealEstateLead, UploadedFile } from "../types";
+import { Message, RealEstateLead, UploadedFile, Deal, DealStage, SellerProperty, DistrictDetails, ModelOption, ChatMacro } from "../types";
 import { workspaceDocuments } from "../data/workspaceDocuments";
-import { ModuleProvider } from "../modules/ModuleContext";
+import { ModuleProvider, ModuleContextValue } from "../modules/ModuleContext";
 import MapsModule from "../modules/MapsModule";
 import LeadsModule from "../modules/LeadsModule";
 import DocumentsModule from "../modules/DocumentsModule";
@@ -327,7 +327,7 @@ export default function ChatPanel({
   };
 
   // CRM HubSpot Pipeline States
-  const [deals, setDeals] = useState([
+  const [deals, setDeals] = useState<Deal[]>([
     {
       id: "DEAL-001",
       title: "Residenzstraße 9 (vv-GmbH)",
@@ -668,7 +668,7 @@ export default function ChatPanel({
   ];
 
   // Geteilter Kontext für ausgelagerte Modul-Views (siehe src/modules/*).
-  const moduleCtx = {
+  const moduleCtx: ModuleContextValue = {
     // Props
     messages, inputValue, setInputValue, onSendMessage, isLoading,
     searchGrounding, setSearchGrounding, bigqueryMode, setBigqueryMode,

@@ -45,3 +45,55 @@ export interface AgentStatus {
   };
   hasApiKey: boolean;
 }
+
+// --- CRM ---
+export type DealStage = "leads" | "kontakt" | "angebot" | "verhandlung" | "abgeschlossen";
+
+export interface Deal {
+  id: string;
+  title: string;
+  client: string;
+  volume: number;
+  stage: DealStage;
+  property: string;
+  date: string;
+  lastActivity: string;
+}
+
+// --- Verkäufer-Mandate (Objekt-Portfolio) ---
+export interface SellerProperty {
+  id: string;
+  owner: string;
+  location: string;
+  address: string;
+  propertyType: string;
+  size: string;
+  price: number;
+  status: string;
+  energyClass: string;
+  notes: string;
+}
+
+// --- GIS / Kiez-Geodaten ---
+export interface DistrictDetails {
+  lat: string;
+  lng: string;
+  indexValue: string;
+  typeRatio: string;
+  trend: string;
+  bqLeads: number;
+  description: string;
+}
+
+// --- Modell-Auswahl ---
+export interface ModelOption {
+  id: string;
+  name: string;
+  desc: string;
+}
+
+// --- Chat-Makro (Vorlage) ---
+export interface ChatMacro {
+  label: string;
+  prompt: string;
+}
