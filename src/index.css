@@ -1,0 +1,186 @@
+@import "tailwindcss";
+
+/* =============================================================
+   AGENTICUM — Globale Design-Tokens (Phase 0)
+   Zentrale Farb-/Maß-Variablen. Ziel: Hex-Werte schrittweise
+   aus dem JSX hierher migrieren (siehe docs/MASTERPLAN.md).
+   Design-Sprache: GitHub Enterprise + VS Code (dunkel).
+   ============================================================= */
+:root {
+  --ag-bg:            #0d1117;
+  --ag-bg-elev:       #161b22;
+  --ag-bg-inset:      #21262d;
+  --ag-border:        #30363d;
+  --ag-border-muted:  #21262d;
+  --ag-text:          #c9d1d9;
+  --ag-text-strong:   #f0f6fc;
+  --ag-text-muted:    #8b949e;
+  --ag-accent:        #1f6feb;
+  --ag-accent-fg:     #58a6ff;
+  --ag-green:         #3fb950;
+  --ag-amber:         #d29922;
+  --ag-purple:        #a371f7;
+
+  --ag-radius:        6px;
+
+  /* Scrollbar */
+  --ag-scroll-size:   10px;
+  --ag-scroll-thumb:  #30363d;
+  --ag-scroll-thumb-hover: #484f58;
+  --ag-scroll-track:  transparent;
+}
+
+/* =============================================================
+   Globales Scrollbar-System
+   Behebt die zuvor wirkungslosen scrollbar-thin/none Klassen
+   und vereinheitlicht ALLE Scrollbalken im Interface.
+   ============================================================= */
+
+/* Firefox */
+* {
+  scrollbar-width: thin;
+  scrollbar-color: var(--ag-scroll-thumb) var(--ag-scroll-track);
+}
+
+/* WebKit / Chromium / Edge */
+*::-webkit-scrollbar {
+  width: var(--ag-scroll-size);
+  height: var(--ag-scroll-size);
+}
+*::-webkit-scrollbar-track {
+  background: var(--ag-scroll-track);
+}
+*::-webkit-scrollbar-thumb {
+  background-color: var(--ag-scroll-thumb);
+  border-radius: 9999px;
+  border: 2px solid var(--ag-bg);
+  background-clip: padding-box;
+}
+*::-webkit-scrollbar-thumb:hover {
+  background-color: var(--ag-scroll-thumb-hover);
+}
+*::-webkit-scrollbar-corner {
+  background: transparent;
+}
+
+/* Utility: extra-schlank */
+.scrollbar-thin {
+  scrollbar-width: thin;
+}
+.scrollbar-thin::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+.scrollbar-thin::-webkit-scrollbar-thumb {
+  border-width: 2px;
+}
+
+/* Utility: komplett versteckt (z. B. Tab-Leisten) */
+.scrollbar-none {
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+}
+.scrollbar-none::-webkit-scrollbar {
+  width: 0;
+  height: 0;
+  display: none;
+}
+
+/* =============================================================
+   Panel-Resizer (Phase 0)
+   ============================================================= */
+.ag-resizer {
+  position: relative;
+  flex: 0 0 auto;
+  width: 6px;
+  cursor: col-resize;
+  background: var(--ag-border-muted);
+  transition: background-color 0.12s ease;
+  user-select: none;
+  touch-action: none;
+}
+.ag-resizer:hover,
+.ag-resizer[data-dragging="true"] {
+  background: var(--ag-accent);
+}
+/* größere, unsichtbare Greiffläche */
+.ag-resizer::before {
+  content: "";
+  position: absolute;
+  inset: 0 -4px;
+}
+body.ag-resizing {
+  cursor: col-resize;
+  user-select: none;
+}
+body.ag-resizing iframe {
+  pointer-events: none;
+}
+
+/* =============================================================
+   Markdown-Rendering im Copilot-Chat (.markdown-body)
+   Bislang völlig ungestyled -> hier tokengestützt aufgewertet.
+   ============================================================= */
+.markdown-body { color: var(--ag-text); word-wrap: break-word; }
+.markdown-body h1,
+.markdown-body h2,
+.markdown-body h3,
+.markdown-body h4 {
+  color: var(--ag-text-strong);
+  font-weight: 600;
+  line-height: 1.3;
+  margin: 1em 0 0.5em;
+}
+.markdown-body h1 { font-size: 1.35em; }
+.markdown-body h2 { font-size: 1.2em; border-bottom: 1px solid var(--ag-border); padding-bottom: 0.25em; }
+.markdown-body h3 { font-size: 1.08em; }
+.markdown-body h4 { font-size: 1em; }
+.markdown-body p { margin: 0.5em 0; }
+.markdown-body strong { color: var(--ag-text-strong); font-weight: 600; }
+.markdown-body a { color: var(--ag-accent-fg); text-decoration: none; }
+.markdown-body a:hover { text-decoration: underline; }
+.markdown-body ul,
+.markdown-body ol { margin: 0.5em 0; padding-left: 1.4em; }
+.markdown-body ul { list-style: disc; }
+.markdown-body ol { list-style: decimal; }
+.markdown-body li { margin: 0.25em 0; }
+.markdown-body code {
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font-size: 0.9em;
+  background: var(--ag-bg-inset);
+  border: 1px solid var(--ag-border);
+  border-radius: 4px;
+  padding: 0.1em 0.35em;
+}
+.markdown-body pre {
+  background: var(--ag-bg-elev);
+  border: 1px solid var(--ag-border);
+  border-radius: var(--ag-radius);
+  padding: 0.85em;
+  overflow-x: auto;
+  margin: 0.75em 0;
+}
+.markdown-body pre code { background: transparent; border: 0; padding: 0; }
+.markdown-body blockquote {
+  border-left: 3px solid var(--ag-border);
+  color: var(--ag-text-muted);
+  padding-left: 0.85em;
+  margin: 0.6em 0;
+}
+.markdown-body hr { border: 0; border-top: 1px solid var(--ag-border); margin: 1em 0; }
+.markdown-body table {
+  border-collapse: collapse;
+  width: 100%;
+  margin: 0.75em 0;
+  display: block;
+  overflow-x: auto;
+  font-size: 0.95em;
+}
+.markdown-body th,
+.markdown-body td {
+  border: 1px solid var(--ag-border);
+  padding: 0.5em 0.7em;
+  text-align: left;
+}
+.markdown-body th { background: var(--ag-bg-elev); color: var(--ag-text-strong); font-weight: 600; }
+.markdown-body tr:nth-child(even) td { background: rgba(255, 255, 255, 0.02); }

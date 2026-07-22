@@ -1,0 +1,6 @@
+{
+  "name": "AGENTICUM",
+  "description": "Das revolutionäre Workspace-System für den Berliner Immobilienmarkt von Agenticum G5 Leadmachines für Immoconsul.de, angetrieben von Gemini & dem GCP-Ökosystem.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
