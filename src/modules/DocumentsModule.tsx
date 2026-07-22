@@ -1,7 +1,46 @@
 import React from "react";
 import Markdown from "react-markdown";
-import { Terminal, FileCode, FileText, Check, RefreshCw, Printer, Download, Code, Sparkles } from "lucide-react";
+import { renderToStaticMarkup } from "react-dom/server";
+import { Terminal, FileCode, FileText, Check, RefreshCw, Printer, Download, Code, Sparkles, FileDown } from "lucide-react";
 import { useModules } from "./ModuleContext";
+
+// Kompakte, eigenständige Papier-Typografie für das Druckfenster
+// (muss inline sein — das neue Fenster erbt die App-Styles nicht).
+const AG_PAPER_PRINT_CSS = `
+  @page { size: A4; margin: 18mm 16mm; }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: #fff; }
+  .sheet { max-width: 190mm; margin: 0 auto; padding: 4mm; }
+  .lh { display: flex; justify-content: space-between; align-items: flex-end; border-bottom: 3px solid #0369a1; padding-bottom: 10px; margin-bottom: 26px; }
+  .lh .brand { font: 700 22px/1 "Segoe UI", system-ui, sans-serif; color: #0f172a; letter-spacing: -0.5px; }
+  .lh .brand span { color: #0369a1; }
+  .lh .sub { font: 600 10px/1.4 ui-monospace, monospace; text-transform: uppercase; letter-spacing: 2px; color: #64748b; margin-top: 4px; }
+  .lh .meta { text-align: right; font: 400 10px/1.5 ui-monospace, monospace; color: #64748b; }
+  .lh .badge { display: inline-block; padding: 2px 6px; border: 1px solid #cbd5e1; border-radius: 4px; background: #f1f5f9; color: #475569; font-weight: 700; letter-spacing: 1px; }
+  .ft { margin-top: 34px; padding-top: 12px; border-top: 1px solid #e2e8f0; display: flex; justify-content: space-between; font: 400 9px ui-monospace, monospace; color: #94a3b8; }
+  .ag-paper { color: #1f2937; font: 400 14px/1.7 "Segoe UI", -apple-system, Roboto, Helvetica, Arial, sans-serif; -webkit-font-smoothing: antialiased; }
+  .ag-paper > :first-child { margin-top: 0; }
+  .ag-paper p { margin: 0.65em 0; }
+  .ag-paper strong, .ag-paper b { color: #0f172a; font-weight: 700; }
+  .ag-paper a { color: #0369a1; text-decoration: none; border-bottom: 1px solid rgba(3,105,161,.35); }
+  .ag-paper h1,.ag-paper h2,.ag-paper h3,.ag-paper h4 { color: #0f172a; font-weight: 700; line-height: 1.25; letter-spacing: -0.01em; }
+  .ag-paper h1 { font-size: 26px; margin: 0 0 .5em; padding-bottom: .35em; border-bottom: 3px solid #0369a1; }
+  .ag-paper h2 { font-size: 19px; margin: 1.6em 0 .6em; padding-bottom: .3em; border-bottom: 1px solid #e2e8f0; break-after: avoid; }
+  .ag-paper h3 { font-size: 16px; margin: 1.3em 0 .5em; break-after: avoid; }
+  .ag-paper h4 { font-size: 12px; margin: 1.2em 0 .4em; text-transform: uppercase; letter-spacing: .06em; color: #475569; }
+  .ag-paper ul,.ag-paper ol { margin: .6em 0; padding-left: 1.5em; }
+  .ag-paper ul { list-style: disc; } .ag-paper ol { list-style: decimal; }
+  .ag-paper li { margin: .3em 0; } .ag-paper li::marker { color: #0369a1; }
+  .ag-paper blockquote { margin: .9em 0; padding: .5em 1em; border-left: 3px solid #0369a1; background: #f8fafc; color: #475569; border-radius: 0 4px 4px 0; }
+  .ag-paper hr { border: 0; border-top: 1px solid #e2e8f0; margin: 1.6em 0; }
+  .ag-paper code { font: .88em ui-monospace, Consolas, monospace; background: #f1f5f9; color: #0f172a; border: 1px solid #e2e8f0; border-radius: 4px; padding: .1em .36em; }
+  .ag-paper pre { background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 6px; padding: .9em 1em; overflow-x: auto; break-inside: avoid; }
+  .ag-paper pre code { background: none; border: 0; padding: 0; }
+  .ag-paper table { width: 100%; border-collapse: collapse; margin: 1em 0; font-size: 13px; break-inside: avoid; }
+  .ag-paper th,.ag-paper td { border: 1px solid #e2e8f0; padding: .55em .75em; text-align: left; vertical-align: top; }
+  .ag-paper th { background: #f1f5f9; color: #0f172a; font-weight: 700; }
+  .ag-paper tr:nth-child(even) td { background: #f8fafc; }
+`;
 
 export default function DocumentsModule() {
   const {
@@ -11,6 +50,44 @@ export default function DocumentsModule() {
     viewMode, setViewMode, syncToWorkspace, syncStatus,
     onDownloadPDF, syncLogs, setInputValue, onSendMessage,
   } = useModules();
+
+  // Echter PDF-Export via natives Druckfenster ("Als PDF speichern").
+  // Rendert den Doc-Inhalt in exakt der .ag-paper-Typografie.
+  const exportPdf = () => {
+    const bodyHtml =
+      activeDoc.type === "html"
+        ? activeDoc.content
+        : renderToStaticMarkup(<Markdown>{activeDoc.content}</Markdown>);
+
+    const doc = `<!doctype html><html lang="de"><head><meta charset="utf-8">
+<title>${activeDoc.name}</title><style>${AG_PAPER_PRINT_CSS}</style></head>
+<body><div class="sheet">
+  <div class="lh">
+    <div>
+      <div class="brand">AGENT<span>ICUM</span></div>
+      <div class="sub">Enterprise Dossier · G5 Leadmachines</div>
+    </div>
+    <div class="meta">
+      <div><span class="badge">VERTRAULICH</span></div>
+      <div style="margin-top:4px">Workspace: immoconsul.de</div>
+      <div>Datum: ${new Date().toLocaleDateString("de-DE")} · ${activeDoc.size}</div>
+    </div>
+  </div>
+  <div class="ag-paper">${bodyHtml}</div>
+  <div class="ft"><span>AGENTICUM Real Estate Intelligence</span><span>${activeDoc.name}</span></div>
+</div>
+<script>window.onload=function(){window.focus();setTimeout(function(){window.print();},120);};</script>
+</body></html>`;
+
+    const win = window.open("", "_blank", "width=900,height=1100");
+    if (!win) {
+      alert("Bitte Popup-Blocker für diese Seite deaktivieren, um den PDF-Export zu öffnen.");
+      return;
+    }
+    win.document.open();
+    win.document.write(doc);
+    win.document.close();
+  };
 
   return (
         <div className={`${currentView === "documents" ? "flex w-full lg:w-[var(--agmw)] lg:min-w-0" : "hidden lg:flex lg:w-[var(--agmw)] lg:min-w-0"} border-r border-[#30363d] flex-col bg-[#0d1117] h-full overflow-hidden`}>
@@ -168,13 +245,24 @@ export default function DocumentsModule() {
                     )}
                   </button>
 
-                  {/* Print/Download Button */}
+                  {/* Echter PDF-Export (natives Druckfenster) */}
+                  <button
+                    onClick={exportPdf}
+                    className="flex items-center gap-1 bg-[#1f6feb] hover:bg-[#388bfd] border border-[#1f6feb] text-white px-2.5 py-1 rounded cursor-pointer font-semibold"
+                    title="Als PDF exportieren (Druckdialog → Als PDF speichern)"
+                  >
+                    <FileDown className="w-3 h-3" />
+                    <span>Als PDF</span>
+                  </button>
+
+                  {/* Rohdatei / HTML-Download */}
                   <button
                     onClick={() => onDownloadPDF(activeDoc.title, activeDoc.content)}
                     className="flex items-center gap-1 bg-[#21262d] hover:bg-[#30363d] border border-[#30363d] text-[#c9d1d9] px-2.5 py-1 rounded cursor-pointer font-semibold"
+                    title="Druckoptimierte HTML-Datei herunterladen"
                   >
                     <Download className="w-3 h-3 text-[#58a6ff]" />
-                    <span>Herunterladen</span>
+                    <span>HTML</span>
                   </button>
                 </div>
               </div>
