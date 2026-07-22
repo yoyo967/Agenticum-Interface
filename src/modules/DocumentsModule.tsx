@@ -1,7 +1,7 @@
 import React from "react";
 import Markdown from "react-markdown";
 import { renderToStaticMarkup } from "react-dom/server";
-import { Terminal, FileCode, FileText, Check, RefreshCw, Printer, Download, Code, Sparkles, FileDown } from "lucide-react";
+import { Terminal, FileCode, FileText, Check, RefreshCw, Printer, Download, Code, Sparkles, FileDown, AlertTriangle } from "lucide-react";
 import { useModules } from "./ModuleContext";
 
 // Kompakte, eigenständige Papier-Typografie für das Druckfenster
@@ -74,7 +74,7 @@ export default function DocumentsModule() {
     </div>
   </div>
   <div class="ag-paper">${bodyHtml}</div>
-  <div class="ft"><span>AGENTICUM Real Estate Intelligence</span><span>${activeDoc.name}</span></div>
+  <div class="ft"><span>AGENTICUM Real Estate Intelligence</span><span>Synthetische Demo-Daten — keine echten Personen/Verhältnisse</span><span>${activeDoc.name}</span></div>
 </div>
 <script>window.onload=function(){window.focus();setTimeout(function(){window.print();},120);};</script>
 </body></html>`;
@@ -181,6 +181,13 @@ export default function DocumentsModule() {
                   <FileCode className="w-3.5 h-3.5 text-[#58a6ff]" />
                   <span>{activeDoc.name}</span>
                 </div>
+                {/* Ehrlichkeits-Hinweis: alle mitgelieferten Dokumente sind synthetisch */}
+                <span
+                  className="ml-auto mr-2 shrink-0 flex items-center gap-1 text-[9px] font-mono font-bold uppercase tracking-wider text-[#d29922] bg-[#d29922]/10 border border-[#d29922]/35 px-2 py-0.5 rounded"
+                  title="Diese Inhalte sind erfundene Demo-/Mock-Daten und keine echten Personen, Firmen oder Eigentumsverhältnisse."
+                >
+                  <AlertTriangle className="w-3 h-3" /> Demo-Daten
+                </span>
               </div>
 
               {/* Document Toolbar Controls */}

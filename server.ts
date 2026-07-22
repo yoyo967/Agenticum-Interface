@@ -541,84 +541,89 @@ app.post("/api/agent/download", (req, res) => {
   const docTitle = title || "AGENTICUM - Immobilien-Report";
   const htmlContent = `
     <!DOCTYPE html>
-    <html>
+    <html lang="de">
     <head>
       <meta charset="utf-8">
       <title>${docTitle}</title>
       <style>
-        body { font-family: 'Segoe UI', Roboto, Helvetica, Arial, sans-serif; color: #1e293b; line-height: 1.6; padding: 40px; margin: 0; background: #ffffff; }
-        .header { display: flex; justify-content: space-between; align-items: center; border-bottom: 2px solid #0284c7; padding-bottom: 20px; margin-bottom: 30px; }
-        .logo { font-size: 28px; font-weight: bold; color: #0f172a; letter-spacing: -1px; }
-        .logo span { color: #0284c7; }
-        .meta { text-align: right; font-size: 13px; color: #64748b; }
-        .badge { background: #e0f2fe; color: #0369a1; padding: 4px 10px; border-radius: 9999px; font-weight: 600; font-size: 12px; display: inline-block; }
-        h1 { font-size: 24px; color: #0f172a; margin-top: 0; }
-        h2 { font-size: 18px; color: #0284c7; border-bottom: 1px solid #e2e8f0; padding-bottom: 8px; margin-top: 30px; }
-        .content { font-size: 15px; }
-        table { width: 100%; border-collapse: collapse; margin: 20px 0; font-size: 14px; }
-        th, td { border: 1px solid #e2e8f0; padding: 12px; text-align: left; }
-        th { background: #f8fafc; font-weight: 600; color: #334155; }
-        .footer { margin-top: 50px; font-size: 12px; color: #94a3b8; text-align: center; border-top: 1px solid #e2e8f0; padding-top: 20px; }
-        @media print {
-          body { padding: 20px; }
-          .no-print { display: none; }
-        }
+        @page { size: A4; margin: 18mm 16mm; }
+        * { box-sizing: border-box; }
+        body { font-family: 'Segoe UI', -apple-system, Roboto, Helvetica, Arial, sans-serif; color: #1f2937; line-height: 1.7; margin: 0; background: #f1f5f9; -webkit-font-smoothing: antialiased; }
+        .sheet { max-width: 210mm; margin: 24px auto; background: #fff; padding: 20mm 18mm; box-shadow: 0 10px 40px rgba(15,23,42,.12); }
+        .lh { display: flex; justify-content: space-between; align-items: flex-end; border-bottom: 3px solid #0369a1; padding-bottom: 12px; margin-bottom: 28px; }
+        .brand { font: 700 24px/1 'Segoe UI', system-ui, sans-serif; color: #0f172a; letter-spacing: -0.5px; }
+        .brand span { color: #0369a1; }
+        .sub { font: 600 10px/1.4 ui-monospace, monospace; text-transform: uppercase; letter-spacing: 2px; color: #64748b; margin-top: 4px; }
+        .meta { text-align: right; font: 400 11px/1.6 ui-monospace, monospace; color: #64748b; }
+        .badge { display: inline-block; padding: 2px 7px; border: 1px solid #cbd5e1; border-radius: 4px; background: #f1f5f9; color: #475569; font-weight: 700; letter-spacing: 1px; font-size: 10px; }
+        h1 { font-size: 26px; color: #0f172a; margin: 0 0 .5em; padding-bottom: .35em; border-bottom: 3px solid #0369a1; }
+        h2 { font-size: 19px; color: #0f172a; border-bottom: 1px solid #e2e8f0; padding-bottom: .3em; margin-top: 1.6em; }
+        strong { color: #0f172a; }
+        .lead { background: #f8fafc; border-left: 3px solid #0369a1; padding: 14px 16px; margin: 0 0 24px; border-radius: 0 4px 4px 0; color: #475569; font-size: 13px; }
+        .content { font-size: 14px; }
+        table { width: 100%; border-collapse: collapse; margin: 16px 0; font-size: 13px; break-inside: avoid; }
+        th, td { border: 1px solid #e2e8f0; padding: 8px 10px; text-align: left; vertical-align: top; }
+        th { background: #f1f5f9; font-weight: 700; color: #0f172a; }
+        tr:nth-child(even) td { background: #f8fafc; }
+        .footer { margin-top: 40px; font-size: 10px; color: #94a3b8; text-align: center; border-top: 1px solid #e2e8f0; padding-top: 16px; }
+        .no-print { background: #eef2f7; border: 1px solid #dbe2ea; padding: 10px 16px; border-radius: 8px; margin: 24px auto 0; max-width: 210mm; display: flex; justify-content: space-between; align-items: center; }
+        .no-print button { background: #0369a1; color: #fff; border: 0; padding: 8px 16px; border-radius: 6px; font-weight: 600; cursor: pointer; }
+        @media print { body { background: #fff; } .sheet { box-shadow: none; margin: 0; max-width: none; padding: 0; } .no-print { display: none; } }
       </style>
     </head>
     <body>
-      <div class="no-print" style="background: #f1f5f9; padding: 12px 20px; border-radius: 8px; margin-bottom: 30px; display: flex; justify-content: space-between; align-items: center;">
-        <span style="font-size: 14px; font-weight: 500;">📄 Dies ist Ihr druckoptimierter AGENTICUM-Report.</span>
-        <button onclick="window.print()" style="background: #0284c7; color: white; border: none; padding: 8px 16px; border-radius: 6px; font-weight: 600; cursor: pointer;">PDF drucken / Speichern</button>
+      <div class="no-print">
+        <span style="font-size:13px;font-weight:500;color:#334155;">📄 Druckoptimierter AGENTICUM-Report — „Drucken" → „Als PDF speichern".</span>
+        <button onclick="window.print()">Als PDF speichern</button>
       </div>
 
-      <div class="header">
-        <div class="logo">AGENT<span>ICUM</span></div>
-        <div class="meta">
-          <div><strong>GCP System:</strong> Cloud Engine v3.5</div>
-          <div><strong>Datum:</strong> ${new Date().toLocaleDateString("de-DE")}</div>
-          <div><span class="badge">Google Cloud Verified</span></div>
-        </div>
-      </div>
-
-      <div class="content">
-        <h1>${docTitle}</h1>
-        <div style="background: #f8fafc; border-left: 4px solid #0284c7; padding: 15px; margin-bottom: 25px; border-radius: 0 8px 8px 0;">
-          <strong>Berichtszusammenfassung:</strong> Dieser Report wurde vollautomatisch durch den KI-Immobilienmakler-Agenten <strong>AGENTICUM</strong> auf Basis von Live-GCP-Diensten, Google Search Grounding und der BigQuery Leads-Datenbank generiert.
-        </div>
-        
-        <div>
-          ${content ? content.replace(/\n/g, "<br>") : "Keine Detailinhalte bereitgestellt."}
+      <div class="sheet">
+        <div class="lh">
+          <div>
+            <div class="brand">AGENT<span>ICUM</span></div>
+            <div class="sub">Enterprise Report · G5 Leadmachines</div>
+          </div>
+          <div class="meta">
+            <div><span class="badge">VERTRAULICH</span></div>
+            <div style="margin-top:4px;">Workspace: immoconsul.de</div>
+            <div>Datum: ${new Date().toLocaleDateString("de-DE")}</div>
+          </div>
         </div>
 
-        <h2>Integrierte BigQuery Leads Übersicht (Snapshot)</h2>
-        <table>
-          <thead>
-            <tr>
-              <th>ID</th>
-              <th>Name</th>
-              <th>Standort</th>
-              <th>Budget</th>
-              <th>Typ</th>
-              <th>Status</th>
-            </tr>
-          </thead>
-          <tbody>
-            ${mockBigQueryLeads.map(l => `
-              <tr>
-                <td><strong>${l.id}</strong></td>
-                <td>${l.name}</td>
-                <td>${l.location}</td>
-                <td>€${l.budget.toLocaleString("de-DE")}</td>
-                <td>${l.propertyType} (${l.intent})</td>
-                <td><span style="padding: 2px 6px; background: #f1f5f9; border-radius: 4px; font-size: 11px;">${l.status}</span></td>
-              </tr>
-            `).join("")}
-          </tbody>
-        </table>
-      </div>
+        <div class="content">
+          <h1>${docTitle}</h1>
+          <div class="lead">
+            <strong>Berichtszusammenfassung:</strong> Automatisch durch den KI-Immobilien-Copiloten <strong>AGENTICUM</strong> generiert.
+          </div>
 
-      <div class="footer">
-        AGENTICUM Real Estate Intelligence • Powered by Google Cloud Platform (GCP) & Gemini AI
+          <div>
+            ${content ? content.replace(/\n/g, "<br>") : "Keine Detailinhalte bereitgestellt."}
+          </div>
+
+          <h2>Beispiel-Leads (Demo-Daten)</h2>
+          <p style="font-size:11px;color:#64748b;margin:0 0 8px;">Hinweis: synthetische Demonstrationsdaten — keine echten Personen oder Kontakte.</p>
+          <table>
+            <thead>
+              <tr><th>ID</th><th>Name</th><th>Standort</th><th>Budget</th><th>Typ</th><th>Status</th></tr>
+            </thead>
+            <tbody>
+              ${mockBigQueryLeads.map(l => `
+                <tr>
+                  <td><strong>${l.id}</strong></td>
+                  <td>${l.name}</td>
+                  <td>${l.location}</td>
+                  <td>€${l.budget.toLocaleString("de-DE")}</td>
+                  <td>${l.propertyType} (${l.intent})</td>
+                  <td>${l.status}</td>
+                </tr>
+              `).join("")}
+            </tbody>
+          </table>
+        </div>
+
+        <div class="footer">
+          AGENTICUM Real Estate Intelligence · Synthetische Demo-Daten — keine echten Personen/Verhältnisse
+        </div>
       </div>
     </body>
     </html>
