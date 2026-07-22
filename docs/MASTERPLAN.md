@@ -201,9 +201,11 @@ Ziel: Das Interface „bedienbar wie ein Monitor-Arbeitsplatz" machen + technisc
 - [ ] Viewer-Funktionen: In-Dokument-Suche, mehr Formate, Zoom.
 - [ ] (Optional) Layout-Keys (`panel_*`) auf `usePersistentState` vereinheitlichen; echte Backend-Persistenz bleibt Phase 4/6.
 
-### Phase 2 — CRM-Pipeline verhärten
-- Kanban mit Persistenz, Objekt↔Käufer-Matching, Deal-Historie, Notizen, Aufgaben an Copilot.
-- (Optional) echte HubSpot-API-Anbindung als Modul.
+### Phase 2 — CRM-Pipeline verhärten  ← **IN ARBEIT**
+- [x] **Kanban-Persistenz** (CRM-Deals überleben Reload). ✅ 2026-07-22
+- [x] **Objekt↔Käufer-Matching (Käuferfinder)** — deterministische, **erklärbare** Engine `src/lib/matching.ts` (Lage 45 / Budget 35 / Objekttyp 20; Threshold 40). Im Leads-Modul: Match-Zähler je Verkäufer-Mandat, „Käufer matchen" zeigt bewertete Käufer mit Score-Badge (%/Tier) + Begründungs-Chips, nach Score sortiert. ✅ 2026-07-22 (verifiziert: Königsallee 42 → 85 % Exzellent / 55 % Passend)
+- [ ] Deal-Historie/Notizen erweitern; Match-Ergebnis direkt als CRM-Deal/Aufgabe an den Copilot übergeben.
+- [ ] (Optional) echte HubSpot-API-Anbindung als Modul.
 
 ### Phase 3 — Echte Recherche-Pipeline (§5)
 - API-Konfig-Panel → echte Calls (Places, SerpAPI, North Data, Hunter) mit Kosten-/Kontingent-Anzeige.

@@ -1,6 +1,7 @@
 import React from "react";
-import { Database, FileText, Terminal, Code, Play, AlertCircle, Download, RefreshCw, CheckCircle } from "lucide-react";
+import { Database, FileText, Terminal, Code, Play, AlertCircle, Download, RefreshCw, CheckCircle, Target } from "lucide-react";
 import { useModules } from "./ModuleContext";
+import { matchLeadsForProperty, matchTier, MATCH_THRESHOLD } from "../lib/matching";
 
 export default function LeadsModule() {
   const {
@@ -11,6 +12,15 @@ export default function LeadsModule() {
     selectedSellerProperty, setSelectedSellerProperty, sellerProperties,
     onDownloadCSV, loadingLeads, leads, setInputValue, revealChat,
   } = useModules();
+
+  // Käuferfinder: gewähltes Mandat + bewertete Käufer-Matches.
+  const selectedProp = selectedSellerProperty
+    ? sellerProperties.find((p: any) => p.id === selectedSellerProperty)
+    : null;
+  const buyerMatches = selectedProp ? matchLeadsForProperty(selectedProp, leads) : null;
+  const buyerRows: { lead: any; score: number | null; reasons: string[] }[] = buyerMatches
+    ? buyerMatches
+    : leads.map((lead: any) => ({ lead, score: null as number | null, reasons: [] as string[] }));
 
   return (
         <div className={`${currentView === "leads" ? "flex w-full lg:w-[var(--agmw)] lg:min-w-0" : "hidden lg:flex lg:w-[var(--agmw)] lg:min-w-0"} border-r border-[#30363d] flex-col bg-[#0d1117] h-full overflow-hidden`}>
@@ -125,12 +135,12 @@ export default function LeadsModule() {
 
               {/* Database Row/List Hub */}
               <div className="flex-1 overflow-y-auto p-4 space-y-3">
-                {selectedSellerProperty && (
+                {selectedProp && (
                   <div className="bg-[#1f6feb]/10 border border-[#1f6feb]/30 rounded p-3 flex items-center justify-between">
                     <div className="flex items-center gap-2">
-                      <AlertCircle className="w-4 h-4 text-[#58a6ff]" />
+                      <Target className="w-4 h-4 text-[#58a6ff]" />
                       <p className="text-[11px] text-[#c9d1d9]">
-                        Gefiltert nach Käufer-Matches für das Objekt <strong>{sellerProperties.find((p: any) => p.id === selectedSellerProperty)?.address}</strong>
+                        Käuferfinder: <strong className="text-[#58a6ff]">{buyerRows.length}</strong> passende Käufer für <strong>{selectedProp.address}</strong>, sortiert nach Match-Score
                       </p>
                     </div>
                     <button
@@ -161,18 +171,14 @@ export default function LeadsModule() {
                   </div>
                 ) : (
                   <div className="border border-[#30363d] bg-[#161b22] rounded-md divide-y divide-[#30363d]">
-                    {(selectedSellerProperty
-                      ? leads.filter((lead: any) => {
-                          const prop = sellerProperties.find((p: any) => p.id === selectedSellerProperty);
-                          if (!prop) return true;
-                          return lead.location.toLowerCase().includes(prop.location.toLowerCase()) || lead.budget >= prop.price * 0.8;
-                        })
-                      : leads
-                    ).map((lead: any) => (
+                    {buyerRows.map((row: any) => {
+                      const lead = row.lead;
+                      const tier = row.score != null ? matchTier(row.score) : null;
+                      return (
                       <div
                         key={lead.id}
                         onClick={() => {
-                          setInputValue(`Ich habe den Käufer-Lead **${lead.name}** (${lead.id}, Budget: €${lead.budget.toLocaleString("de-DE")}) ausgewählt. Bitte erstelle ein passendes Kaltakquise-Anschreiben oder Kiez-Suchprofil-Update.`);
+                          setInputValue(`Ich habe den Käufer-Lead **${lead.name}** (${lead.id}, Budget: €${lead.budget.toLocaleString("de-DE")}) ausgewählt.${selectedProp ? ` Match zum Objekt ${selectedProp.address} (Score ${row.score}%).` : ""} Bitte erstelle ein passendes Kaltakquise-Anschreiben oder Kiez-Suchprofil-Update.`);
                           revealChat();
                         }}
                         className="p-3 hover:bg-[#21262d]/40 cursor-pointer transition-colors group space-y-1.5"
@@ -191,10 +197,32 @@ export default function LeadsModule() {
                               Suchgebiet: Berlin-{lead.location}
                             </span>
                           </div>
-                          <span className="text-xs font-mono font-bold text-[#3fb950]">
-                            €{(lead.budget).toLocaleString("de-DE")}
-                          </span>
+                          <div className="text-right shrink-0">
+                            {tier && (
+                              <span
+                                className="text-[10px] font-mono font-bold px-1.5 py-0.5 rounded border inline-block"
+                                style={{ color: tier.color, borderColor: tier.color + "55", background: tier.color + "1a" }}
+                                title={`Match-Score ${row.score}% — ${tier.label}`}
+                              >
+                                {row.score}% · {tier.label}
+                              </span>
+                            )}
+                            <span className="text-xs font-mono font-bold text-[#3fb950] block mt-1">
+                              €{(lead.budget).toLocaleString("de-DE")}
+                            </span>
+                          </div>
                         </div>
+
+                        {/* Match-Begründung (transparent) */}
+                        {tier && row.reasons.length > 0 && (
+                          <div className="flex flex-wrap gap-1">
+                            {row.reasons.map((r: string, i: number) => (
+                              <span key={i} className="text-[9px] font-mono text-[#c9d1d9] bg-[#0d1117] border border-[#30363d] rounded px-1.5 py-0.5 flex items-center gap-1">
+                                <Target className="w-2.5 h-2.5 text-[#58a6ff]" /> {r}
+                              </span>
+                            ))}
+                          </div>
+                        )}
 
                         <p className="text-[11px] text-[#8b949e] leading-relaxed bg-[#0d1117] p-2 rounded border border-[#30363d]/50">
                           {lead.notes}
@@ -209,14 +237,11 @@ export default function LeadsModule() {
                           </span>
                         </div>
                       </div>
-                    ))}
-                    {(selectedSellerProperty && leads.filter((lead: any) => {
-                      const prop = sellerProperties.find((p: any) => p.id === selectedSellerProperty);
-                      if (!prop) return true;
-                      return lead.location.toLowerCase().includes(prop.location.toLowerCase()) || lead.budget >= prop.price * 0.8;
-                    }).length === 0) && (
+                      );
+                    })}
+                    {selectedProp && buyerRows.length === 0 && (
                       <div className="p-8 text-center text-[#8b949e] text-xs font-mono">
-                        Keine direkten Käufer-Matches im aktuellen BigQuery Segment gefunden.
+                        Keine passenden Käufer (Match-Score ≥ {MATCH_THRESHOLD}%) für dieses Objekt gefunden.
                       </div>
                     )}
                   </div>
@@ -237,7 +262,9 @@ export default function LeadsModule() {
               </div>
 
               <div className="space-y-3">
-                {sellerProperties.map((prop: any) => (
+                {sellerProperties.map((prop: any) => {
+                  const matchCount = matchLeadsForProperty(prop, leads).length;
+                  return (
                   <div
                     key={prop.id}
                     className="p-4 bg-[#161b22] border border-[#30363d] rounded-md space-y-3 hover:border-[#8b949e]/30 transition-all"
@@ -251,6 +278,16 @@ export default function LeadsModule() {
                         <p className="text-[10px] text-[#8b949e] font-mono mt-0.5">
                           {prop.address}, Berlin-{prop.location}
                         </p>
+                        <span
+                          className={`inline-flex items-center gap-1 mt-1.5 text-[9px] font-mono font-bold px-1.5 py-0.5 rounded border ${
+                            matchCount > 0
+                              ? "text-[#3fb950] border-[#238636]/40 bg-[#238636]/10"
+                              : "text-[#8b949e] border-[#30363d] bg-[#0d1117]"
+                          }`}
+                          title="Anzahl passender Käufer-Suchprofile (Match-Score ≥ Schwelle)"
+                        >
+                          <Target className="w-2.5 h-2.5" /> {matchCount} Käufer-Match{matchCount === 1 ? "" : "es"}
+                        </span>
                       </div>
                       <div className="text-right">
                         <span className="text-xs font-mono font-bold text-[#f0f6fc]">
@@ -302,7 +339,8 @@ export default function LeadsModule() {
                       </div>
                     </div>
                   </div>
-                ))}
+                  );
+                })}
               </div>
             </div>
           )}
