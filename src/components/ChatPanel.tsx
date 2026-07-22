@@ -126,13 +126,88 @@ export default function ChatPanel({
   const [selectedSellerProperty, setSelectedSellerProperty] = useState<string | null>(null);
 
   // DMS Documents Workspace States
-  const [workspaceDocsList] = useState(workspaceDocuments);
+  const [workspaceDocsList, setWorkspaceDocsList] = useState(workspaceDocuments);
   const [selectedDocId, setSelectedDocId] = useState<string>("doc-owner-residenzstr");
   const [viewMode, setViewMode] = useState<"rendered" | "raw" | "pdf">("rendered");
   const [syncStatus, setSyncStatus] = useState<"idle" | "syncing" | "synced">("idle");
   const [syncLogs, setSyncLogs] = useState<string[]>([]);
 
   const activeDoc = workspaceDocsList.find(d => d.id === selectedDocId) || workspaceDocsList[0];
+
+  // -----------------------------------------------------------------
+  // Agenten-Output -> automatisch ins DMS
+  // Berichtsartige Copilot-Antworten werden als Dokument abgelegt,
+  // sofort im Viewer sicht- und als PDF exportierbar.
+  // -----------------------------------------------------------------
+  const archivedMsgIdsRef = useRef<Set<string>>(new Set());
+
+  const docIdForMessage = (msgId: string) => `doc-agent-${msgId}`;
+
+  // Heuristik: enthält eine Markdown-Überschrift + ist substanziell und
+  // ist kein reiner Verbindungsfehler.
+  const isReportLike = (text: string) =>
+    /(^|\n)#{1,3}\s/.test(text) &&
+    text.trim().length > 200 &&
+    !text.startsWith("⚠️ **Verbindungsfehler");
+
+  const firstHeading = (text: string): string => {
+    const m = text.match(/(^|\n)#{1,6}\s+(.+)/);
+    const raw = (m ? m[2] : "").replace(/[*_`]/g, "").trim();
+    return raw || "KI-Bericht";
+  };
+
+  const slugify = (s: string) =>
+    s.toLowerCase()
+      .replace(/ä/g, "ae").replace(/ö/g, "oe").replace(/ü/g, "ue").replace(/ß/g, "ss")
+      .replace(/[^a-z0-9]+/g, "_").replace(/^_+|_+$/g, "").slice(0, 48) || "ki_bericht";
+
+  const buildDocFromMessage = (msg: Message) => {
+    const heading = firstHeading(msg.text);
+    const slug = slugify(heading);
+    return {
+      id: docIdForMessage(msg.id),
+      name: `${slug}.md`,
+      title: heading,
+      type: "markdown" as const,
+      content: msg.text,
+      lastModified: new Date().toLocaleString("de-DE", { day: "2-digit", month: "2-digit", year: "numeric", hour: "2-digit", minute: "2-digit" }),
+      size: `${(new Blob([msg.text]).size / 1024).toFixed(1)} KB`,
+      path: `/My Drive/Agenticum/immoconsul/generated/${slug}.md`,
+    };
+  };
+
+  // Automatisch: neue, berichtsartige Modell-Nachrichten ablegen.
+  useEffect(() => {
+    const fresh: ReturnType<typeof buildDocFromMessage>[] = [];
+    for (const m of messages) {
+      if (m.role !== "model") continue;
+      if (m.id === "greet-msg" || m.id.startsWith("WS-RESET")) continue;
+      if (archivedMsgIdsRef.current.has(m.id)) continue;
+      if (!isReportLike(m.text)) continue;
+      archivedMsgIdsRef.current.add(m.id);
+      fresh.push(buildDocFromMessage(m));
+    }
+    if (fresh.length) {
+      setWorkspaceDocsList(prev => [...fresh, ...prev]);
+      setSelectedDocId(fresh[fresh.length - 1].id);
+    }
+  }, [messages]);
+
+  // Manuell: eine beliebige Nachricht ins DMS ablegen und dort öffnen.
+  const archiveMessageToDms = (msg: Message) => {
+    const id = docIdForMessage(msg.id);
+    if (!workspaceDocsList.some(d => d.id === id)) {
+      archivedMsgIdsRef.current.add(msg.id);
+      setWorkspaceDocsList(prev => [buildDocFromMessage(msg), ...prev]);
+    }
+    setSelectedDocId(id);
+    setCurrentView("documents");
+  };
+
+  const openDocInDms = (msgId: string) => {
+    setSelectedDocId(docIdForMessage(msgId));
+    setCurrentView("documents");
+  };
 
   // -----------------------------------------------------------------
   // Phase 0: Resizable / einklappbares Modul-Panel (Splitter)
@@ -828,16 +903,37 @@ export default function ChatPanel({
                     {/* Operational Action Log */}
                     {msg.role === "model" && msg.gcpLog && (
                       <div className="flex items-center justify-between px-2 text-[9px] text-[#8b949e] font-mono">
-                        <div className="flex gap-2">
+                        <div className="flex gap-2 items-center">
                           <span className="text-[#58a6ff] font-bold">✓ GCP-Knoten</span>
                           <span>Tokens: {msg.gcpLog.billedTokens}</span>
                         </div>
-                        <button 
-                          onClick={() => onDownloadPDF("immoconsul_kiez_analyse", msg.text)}
-                          className="text-[#58a6ff] hover:text-[#f0f6fc] flex items-center gap-1 cursor-pointer font-semibold"
-                        >
-                          <Printer className="w-2.5 h-2.5" /> Bericht exportieren
-                        </button>
+                        <div className="flex items-center gap-2.5">
+                          {!(msg.id === "greet-msg" || msg.id.startsWith("WS-RESET")) && (
+                            workspaceDocsList.some(d => d.id === docIdForMessage(msg.id)) ? (
+                              <button
+                                onClick={() => openDocInDms(msg.id)}
+                                className="text-[#3fb950] hover:text-[#f0f6fc] flex items-center gap-1 cursor-pointer font-semibold"
+                                title="Automatisch im Workspace-DMS abgelegt — hier öffnen"
+                              >
+                                <FileText className="w-2.5 h-2.5" /> Im DMS · Öffnen
+                              </button>
+                            ) : (
+                              <button
+                                onClick={() => archiveMessageToDms(msg)}
+                                className="text-[#8b949e] hover:text-[#f0f6fc] flex items-center gap-1 cursor-pointer font-semibold"
+                                title="Diese Antwort als Dokument im DMS ablegen"
+                              >
+                                <FileText className="w-2.5 h-2.5" /> Im DMS ablegen
+                              </button>
+                            )
+                          )}
+                          <button
+                            onClick={() => onDownloadPDF("immoconsul_kiez_analyse", msg.text)}
+                            className="text-[#58a6ff] hover:text-[#f0f6fc] flex items-center gap-1 cursor-pointer font-semibold"
+                          >
+                            <Printer className="w-2.5 h-2.5" /> Bericht exportieren
+                          </button>
+                        </div>
                       </div>
                     )}
                   </div>

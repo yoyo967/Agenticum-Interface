@@ -121,8 +121,35 @@ export default function DocumentsModule() {
               </div>
 
               <div className="flex-1 overflow-y-auto p-2 space-y-1 scrollbar-thin">
+                {/* Folder Group 0: KI-generierte Berichte (Agenten-Output) */}
+                {workspaceDocsList.some((d: any) => d.id.startsWith("doc-agent-")) && (
+                  <div className="space-y-0.5">
+                    <div className="flex items-center gap-1 text-[9px] font-bold text-[#3fb950] uppercase font-mono px-1 py-1">
+                      <span>🤖 ki-generierte_berichte</span>
+                    </div>
+                    {workspaceDocsList.filter((d: any) => d.id.startsWith("doc-agent-")).map((doc: any) => (
+                      <button
+                        key={doc.id}
+                        onClick={() => {
+                          setSelectedDocId(doc.id);
+                          setSyncStatus("idle");
+                          setSyncLogs([]);
+                        }}
+                        className={`w-full flex items-center gap-1.5 px-2 py-1.5 rounded text-[11px] font-mono text-left transition-colors cursor-pointer ${
+                          selectedDocId === doc.id
+                            ? "bg-[#21262d] text-[#58a6ff] border-l-2 border-[#1f6feb]"
+                            : "text-[#c9d1d9] hover:bg-[#21262d]/50 hover:text-white"
+                        }`}
+                      >
+                        <FileCode className="w-3.5 h-3.5 shrink-0 text-[#3fb950]" />
+                        <span className="truncate">{doc.name}</span>
+                      </button>
+                    ))}
+                  </div>
+                )}
+
                 {/* Folder Group 1 */}
-                <div className="space-y-0.5">
+                <div className="space-y-0.5 pt-3">
                   <div className="flex items-center gap-1 text-[9px] font-bold text-[#8b949e] uppercase font-mono px-1 py-1">
                     <span>📁 research_&_briefs</span>
                   </div>
