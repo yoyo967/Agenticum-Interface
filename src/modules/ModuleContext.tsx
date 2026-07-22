@@ -157,6 +157,15 @@ export interface ModuleContextValue {
   revealChat: () => void;
   models: ModelOption[];
   macros: ChatMacro[];
+
+  // --- Shell-Steuerung (vom ChatModule genutzt) ---
+  chatCollapsed: boolean;
+  hasLeftPanel: boolean;
+  toggleChatPanel: () => void;
+  openCurrentModuleWindow: () => void;
+  docIdForMessage: (msgId: string) => string;
+  openDocInDms: (msgId: string) => void;
+  archiveMessageToDms: (msg: Message) => void;
 }
 
 const ModuleContext = createContext<ModuleContextValue | null>(null);

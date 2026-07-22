@@ -186,7 +186,7 @@ Ziel: Das Interface „bedienbar wie ein Monitor-Arbeitsplatz" machen + technisc
 
 **Offene Tech-Debt aus Phase 0** (in Folgephasen):
 - [x] ~~`ModuleContext`-Value `any`-typisiert~~ → **erledigt** 2026-07-22: voll typisierte `ModuleContextValue`-Schnittstelle; Domänen-Typen (`Deal`, `SellerProperty`, `DistrictDetails`, `ModelOption`, `ChatMacro`) in `types.ts`. Typ-Netz verifiziert (Tippfehler = Compile-Fehler).
-- Chat-Body (Input-Deck, Nachrichten-Feed) noch in `ChatPanel.tsx` → optional in `modules/ChatModule.tsx` auslagern.
+- [x] ~~Chat-Body noch in `ChatPanel.tsx`~~ → **erledigt** 2026-07-22: Chat-Body (Header, Nachrichten-Feed, Eingabe-Deck) nach `modules/ChatModule.tsx` ausgelagert. **ChatPanel ist jetzt reine Shell** (State + Provider + Layout/Splitter + WindowLayer), ~787 Z. (von ursprünglich 2192). Chat/Senden/Auto-Archiv/Fenster/Einklappen im Browser verifiziert.
 - Design-Tokens: verstreute Hex-Werte im JSX weiter auf `--ag-*` migrieren.
 - Fenster-Manager v2: Resize der Fenster per Ecke, Snap/Tiling, „aus Activity-Bar direkt als Fenster öffnen".
 
