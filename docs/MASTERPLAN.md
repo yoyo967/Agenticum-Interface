@@ -193,10 +193,11 @@ Ziel: Das Interface „bedienbar wie ein Monitor-Arbeitsplatz" machen + technisc
 ### Phase 1 — Viewer/DMS als echtes Output-Zentrum  ← **IN ARBEIT**
 - [x] **Professionelle Druckansicht** (`.ag-paper`): dunkle Tinte auf weißem Papier, saubere Typografie-Hierarchie, Letterhead. ✅ 2026-07-22
 - [x] **Echter PDF-Export**: natives Druckfenster mit `.ag-paper` + `@page A4` → „Als PDF speichern" liefert pixelgenaues PDF (dependency-frei). ✅ 2026-07-22
+- [x] **Kennzeichnung „Demo-Daten"** sichtbar im DMS-Viewer (Badge) + Hinweis in exportierten PDFs. ✅ 2026-07-22
+- [x] **Server-Export** (`/api/agent/download`) auf dieselbe `.ag-paper`-Typografie angeglichen (Letterhead, VERTRAULICH, A4-Druck-CSS). ✅ 2026-07-22
+- [x] **Bugfix**: Modul→Chat-Aktionen (In Chat übernehmen, KI-Audit, Wertermittlung/Exposé, CRM-Aktionen) machen den Chat sichtbar (`revealChat`: klappt aus / wechselt auf schmalen Screens zur Chat-Ansicht). ✅ 2026-07-22
 - [ ] Viewer-Funktionen: In-Dokument-Suche, mehr Formate, Zoom.
-- [ ] Agenten-Output landet automatisch als Dokument im Viewer.
-- [ ] Kennzeichnung „Demo-Daten" sichtbar an jedem Mock-Dokument.
-- [ ] Server-Export (`/api/agent/download`) auf dieselbe `.ag-paper`-Typografie angleichen.
+- [ ] Agenten-Output landet automatisch als Dokument im Viewer (statt statischer Demo-Liste).
 
 ### Phase 2 — CRM-Pipeline verhärten
 - Kanban mit Persistenz, Objekt↔Käufer-Matching, Deal-Historie, Notizen, Aufgaben an Copilot.
